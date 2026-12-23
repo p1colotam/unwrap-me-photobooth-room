@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>unwrap me</title>
+  <meta name="description" content="You're the present. Tear the wrapping paper with your hands, untie the bow, blow the tissue away, then wrap yourself up again.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="unwrap me by Stella Zhu">
+  <meta property="og:title" content="unwrap me">
+  <meta property="og:description" content="You're the present. Tear the wrapping paper with your hands, untie the bow, blow the tissue away, then wrap yourself up again.">
+  <meta property="og:url" content="https://unwrap-me-by-stella-zhu.netlify.app/">
+  <meta property="og:image" content="https://unwrap-me-by-stella-zhu.netlify.app/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f5ecda">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://storage.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Instrument+Serif:ital@0;1&family=Sacramento&family=Special+Elite&display=swap" rel="stylesheet">
+  <script>try { const f = new URLSearchParams(location.search).get('font') || localStorage.getItem('uw-font'); document.documentElement.dataset.font = f || 'script'; } catch { document.documentElement.dataset.font = 'script'; }</script>
+  <link rel="stylesheet" href="styles.css">
+  <!-- local clone: removed the author's usage-tracking script (stella-demo-usage) -->
+</head>
+<body data-state="start" data-frame="wide">
+  <canvas id="stage"></canvas>
+  <canvas id="ui"></canvas>
+  <canvas id="frameOverlay" hidden></canvas>
+
+  <!-- start screen: you're already wrapped (the present is drawn on the stage behind this) -->
+  <section id="startScreen" aria-label="unwrap me">
+    <div class="card">
+      <i class="tape a"></i><i class="tape b"></i>
+      <h1>unwrap me</h1>
+      <p class="lede">you're the present. tear the paper, untie the bow, blow the tissue away, then wrap yourself up again.</p>
+      <button id="startBtn" class="b" data-tape="candy"><span class="word">turn on camera</span></button>
+      <p id="startNote" class="small">runs on your device · nothing leaves it</p>
+      <button id="startGalleryBtn" class="b" data-tape="dots"><span class="word">gallery</span></button>
+    </div>
+  </section>
+
+  <div class="chrome">
+    <div id="recBadge" class="rec"><i></i>rec <span id="recTime">0:00</span></div>
+    <div id="toast"></div>
+    <aside id="hint" class="note"><p id="hintText"></p></aside>
+    <div class="bottombar">
+      <div class="dock">
+        <button id="recBtn" class="b" data-tape="candy"><span class="word">record</span></button>
+        <button id="photoBtn" class="b" data-tape="dots"><span class="word">photo</span></button>
+        <button id="boothBtn" class="b" data-tape="gingham"><span class="word">photobooth</span></button>
+        <button id="galleryBtn" class="b" data-tape="dots"><span class="word">gallery</span></button>
+        <button id="roomBtn" class="b" data-tape="candy"><span class="word">room</span></button>
+        <button id="wrapBtn" class="b" data-tape="gingham"><span class="word">wrap me up</span></button>
+        <button id="stickersBtn" class="b" data-tape="candy"><span class="word">stickers</span></button>
+        <button id="frameBtn" class="b" data-tape="dots"><span class="word">9:16</span></button>
+        <button id="musicBtn" class="b" data-tape="gingham"><span class="word">music off</span></button>
+      </div>
+      <p id="modelNote"></p>
+    </div>
+  </div>
+
+  <!-- a recording: play it back, export it -->
+  <section id="review" class="overlay" hidden>
+    <div class="paper-card">
+      <i class="tape a"></i><i class="tape b"></i>
+      <h2>a present you made</h2>
+      <p class="sub">send it to someone ♡</p>
+      <video id="reviewVideo" playsinline loop autoplay muted></video>
+      <div class="actions">
+        <button id="soundBtn" class="b" data-tape="dots"><span class="word">sound on</span></button>
+        <a id="downloadBtn" class="b" data-tape="candy"><span class="word">export to send</span></a>
+        <button id="againBtn" class="b" data-tape="gingham"><span class="word">back</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- the photo card: you with a bow on your head, to / from written in -->
+  <section id="cardView" class="overlay" hidden>
+    <div class="paper-card">
+      <canvas id="cardCanvas"></canvas>
+      <div class="fields">
+        <label>to: <input id="toField" maxlength="22" placeholder="someone" autocomplete="off"></label>
+        <label>from: <input id="fromField" maxlength="22" placeholder="me" autocomplete="off"></label>
+      </div>
+      <div class="actions">
+        <a id="cardDownload" class="b" data-tape="candy"><span class="word">save the card</span></a>
+        <button id="stripBtn" class="b" data-tape="dots" hidden><span class="word">peek strip</span></button>
+        <button id="cardClose" class="b" data-tape="gingham"><span class="word">back</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- countdown before a photo (the ta-da strip shot, and photobooth) -->
+  <div id="countdown" hidden>
+    <div id="countNum">10</div>
+    <p id="countLabel"></p>
+    <button id="countCancel" class="b" data-tape="dots"><span class="word">cancel</span></button>
+  </div>
+
+  <!-- photobooth: pick a frame, then pose inside it for the countdown -->
+  <section id="boothView" class="overlay" hidden>
+    <div class="paper-card booth-card">
+      <i class="tape a"></i><i class="tape b"></i>
+      <h2>photobooth</h2>
+      <p class="sub">how many photos, which layout, which frame — then pose, 10 seconds a shot</p>
+      <p class="booth-step">1 · how many photos?</p>
+      <div id="countGrid"></div>
+      <p class="booth-step">2 · pick a layout</p>
+      <div id="layoutGrid"></div>
+      <p class="booth-step">3 · pick a frame</p>
+      <div id="frameGrid"></div>
+      <div class="actions">
+        <button id="boothShoot" class="b" data-tape="candy"><span class="word">take photo · 10s</span></button>
+        <button id="boothClose" class="b" data-tape="gingham"><span class="word">close</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- photobooth result: save it, retake, or pick another frame -->
+  <section id="boothResult" class="overlay" hidden>
+    <div class="paper-card">
+      <i class="tape a"></i><i class="tape b"></i>
+      <h2>ta-da!</h2>
+      <p class="sub" id="boothResultSub">your photobooth photo ♡</p>
+      <canvas id="boothCanvas"></canvas>
+      <div class="actions">
+        <a id="boothDownload" class="b" data-tape="candy"><span class="word">save photo</span></a>
+        <button id="boothRetake" class="b" data-tape="dots"><span class="word">retake</span></button>
+        <button id="boothFrames" class="b" data-tape="gingham"><span class="word">change layout / frame</span></button>
+        <button id="boothDone" class="b" data-tape="dots"><span class="word">close</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- the gallery: everything you have taken, tick and download -->
+  <section id="galleryView" class="overlay" hidden>
+    <div class="paper-card gallery-card">
+      <i class="tape a"></i><i class="tape b"></i>
+      <h2>gallery</h2>
+      <p class="sub">every photo and video you take is kept here, on this device</p>
+      <div class="gallery-toolbar">
+        <label class="gallery-all"><input type="checkbox" id="galleryAll"> select all</label>
+        <span id="galleryCount"></span>
+        <button id="galleryDownload" class="b" data-tape="candy" disabled><span class="word">download selected</span></button>
+        <button id="galleryDelete" class="b" data-tape="dots" disabled><span class="word">delete selected</span></button>
+        <button id="galleryClose" class="b" data-tape="gingham"><span class="word">close</span></button>
+      </div>
+      <div id="galleryGrid"></div>
+      <p id="galleryEmpty" class="sub" hidden>nothing here yet — turn on the camera and take a photo, record a video, or try the photobooth ♡</p>
+    </div>
+  </section>
+
+  <!-- one gallery item, big -->
+  <section id="galleryViewer" class="overlay viewer" hidden>
+    <div class="paper-card">
+      <i class="tape a"></i><i class="tape b"></i>
+      <h2 id="viewerTitle">photo</h2>
+      <p class="sub" id="viewerSub"></p>
+      <img id="viewerImg" alt="" hidden>
+      <video id="viewerVideo" controls playsinline loop hidden></video>
+      <div class="actions">
+        <a id="viewerDownload" class="b" data-tape="candy"><span class="word">download</span></a>
+        <button id="viewerClose" class="b" data-tape="gingham"><span class="word">back</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- photobooth room: invite people, one shared background, one group photo -->
+  <section id="roomView" class="overlay" hidden>
+    <div class="paper-card room-card">
+      <i class="tape a"></i><i class="tape b"></i>
+      <h2>photobooth room</h2>
+      <p class="sub">invite people with a code or link — everyone poses on the same background, then you are all cut out and composed into one photo</p>
+      <canvas id="roomPreview" width="640" height="360"></canvas>
+      <p class="sub room-preview-note">live preview: you, on the shared background</p>
+      <div id="roomSetup">
+        <label class="room-field">your name <input id="roomName" type="text" maxlength="24" placeholder="your name"></label>
+        <div class="actions">
+          <button id="roomCreate" class="b" data-tape="candy"><span class="word">create a room</span></button>
+        </div>
+        <label class="room-field">or join with a code <input id="roomJoinCode" type="text" maxlength="6" placeholder="ABC123" autocomplete="off"></label>
+        <div class="actions">
+          <button id="roomJoin" class="b" data-tape="gingham"><span class="word">join room</span></button>
+        </div>
+      </div>
+      <div id="roomMain" hidden>
+        <p class="room-code-line">room code <strong id="roomCode"></strong> · <span id="roomRole"></span></p>
+        <div class="actions">
+          <button id="roomCopyLink" class="b" data-tape="candy"><span class="word">copy invite link</span></button>
+          <button id="roomCopyCode" class="b" data-tape="dots"><span class="word">copy code</span></button>
+          <button id="roomLeave" class="b" data-tape="gingham"><span class="word">leave room</span></button>
+        </div>
+        <p class="booth-step">who is here</p>
+        <ul id="roomPeople"></ul>
+        <p class="booth-step">shared background</p>
+        <div id="bgGrid"></div>
+        <label id="roomBgUploadLabel" class="room-field">or upload your own background
+          <input id="roomBgUpload" type="file" accept="image/*">
+        </label>
+        <label class="room-field">frame
+          <select id="roomFrame"></select>
+        </label>
+        <div class="actions">
+          <button id="roomShoot" class="b" data-tape="candy"><span class="word">shoot · 10s countdown</span></button>
+        </div>
+        <p id="roomGuestNote" class="sub" hidden>the host picks the background and presses shoot — get your whole body in frame and pose when the countdown starts</p>
+      </div>
+      <p id="roomStatus" class="sub"></p>
+      <div class="actions">
+        <button id="roomClose" class="b" data-tape="gingham"><span class="word">close</span></button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
