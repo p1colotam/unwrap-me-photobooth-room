@@ -1,4 +1,5 @@
-// Every sound is synthesized with Web Audio (no recordings ship with the app).
+// Sound effects are synthesized with Web Audio; the background music is
+// assets/music.mp3 (see music.js).
 // Everything goes to the speakers and to recDest, which recordings use.
 import { Music } from './music.js';
 

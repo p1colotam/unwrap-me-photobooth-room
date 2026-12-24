@@ -144,7 +144,7 @@ src/hands.js        hand gesture recognition
 src/synth.js        synthetic hand for ?fake mode
 src/fakecam.js      fake camera
 src/audio.js        synthesized sound + blow detection
-src/music.js        synthesized background music
+src/music.js        background music player (assets/music.mp3, 20 min, looped)
 src/recorder.js     video recording
 src/fonts.js        font set picker (?font=)
 vendor/mediapipe/   MediaPipe Tasks Vision library + WASM
@@ -152,8 +152,8 @@ models/             hand_landmarker.task, face_landmarker.task
 assets/             favicon.svg, og.jpg, fonts.css + fonts/
 ```
 
-All imagery and sound are drawn/synthesized in code (canvas + WebAudio);
-there are no separate image or music files.
+All imagery and sound effects are drawn/synthesized in code (canvas +
+WebAudio); the one recorded file is the background music, assets/music.mp3.
 
 ## Deployed copy (GitHub Pages)
 
