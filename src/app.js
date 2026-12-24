@@ -63,7 +63,11 @@ let W = 1920, H = 1080, MIN = 1080, K = 1;
 let paperCover, tissueCover, flaps, bubbles;
 let paperIdx = Math.max(0, PAPERS.findIndex((p) => p.id === params.get('paper')));
 let paperCanvas = null, nextCanvas = null;
-let frame = ['wide', 'tall'].includes(params.get('frame')) ? params.get('frame') : (() => { try { return localStorage.getItem('uw-frame'); } catch { return null; } })() || (innerHeight > innerWidth ? 'tall' : 'wide');
+// on a phone the frame follows the screen's orientation (a saved wide frame
+// on a portrait phone would crop the bow clean off the right edge)
+let frame = ['wide', 'tall'].includes(params.get('frame')) ? params.get('frame')
+  : Math.min(innerWidth, innerHeight) <= 700 ? (innerHeight > innerWidth ? 'tall' : 'wide')
+  : (() => { try { return localStorage.getItem('uw-frame'); } catch { return null; } })() || (innerHeight > innerWidth ? 'tall' : 'wide');
 const spec = () => PAPERS[paperIdx % PAPERS.length];
 
 function buildPaper(idx, seam = false) {
@@ -116,8 +120,9 @@ function setFrame(kind, remember = false) {
 let view = { s: 1, ox: 0, oy: 0 };
 const safe = { x: 0, y: 0 };
 function updateSafe() {
-  // fill the window, except the 9:16 frame on a landscape screen (letterboxed, like a phone)
-  const cover = frame !== 'tall' || innerHeight >= innerWidth;
+  // fill the window when the frame's orientation matches the screen's;
+  // a mismatched frame letterboxes instead of cropping the bow off-screen
+  const cover = (frame === 'tall') === (innerHeight >= innerWidth);
   document.body.dataset.fit = cover ? 'cover' : 'contain';
   const s = cover ? Math.max(innerWidth / W, innerHeight / H) : Math.min(innerWidth / W, innerHeight / H);
   view = { s, ox: (innerWidth - W * s) / 2, oy: (innerHeight - H * s) / 2 };

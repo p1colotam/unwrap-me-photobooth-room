@@ -298,8 +298,10 @@ export class Ribbon {
     const MIN = Math.min(W, H);
     this.k = MIN / 1080;
     const tall = H > W;
-    this.x = W * (tall ? 0.7 : 0.7);
-    this.y = H * (tall ? 0.24 : 0.3);
+    // tall (phone): keep the bow inside the side crop of a 19.5:9 screen
+    // and below the hint note, so it is never covered or clipped
+    this.x = W * (tall ? 0.6 : 0.7);
+    this.y = H * (tall ? 0.27 : 0.3);
     this.S = MIN * (tall ? 0.2 : 0.165);
     this.bw = spec.ribbon.kind === 'twine' ? 12 * this.k : this.S * 0.34;
   }
