@@ -336,8 +336,13 @@ export function initRoom(deps) {
     if (!inRoom) return;
     $('#roomCode').textContent = room.code;
     $('#roomRole').textContent = room.role === 'host' ? 'you are the host' : 'you joined as a guest';
-    $('#roomPeople').innerHTML = room.participants
-      .map((p) => `<li>${p.name}${p.host ? ' · host' : ''}${p.me ? ' · you' : ''}</li>`).join('');
+    // participant names arrive from other people's browsers: render them
+    // as text, never as HTML, so a crafted name cannot run script here
+    $('#roomPeople').replaceChildren(...room.participants.map((p) => {
+      const li = document.createElement('li');
+      li.textContent = `${String(p.name ?? 'guest').slice(0, 40)}${p.host ? ' · host' : ''}${p.me ? ' · you' : ''}`;
+      return li;
+    }));
     $('#roomShoot').hidden = room.role !== 'host';
     $('#roomGuestNote').hidden = room.role === 'host';
     $('#bgGrid').classList.toggle('locked', room.role !== 'host');
@@ -558,9 +563,11 @@ export function initRoom(deps) {
   async function onGuestMessage(conn, msg) {
     if (msg.type === 'hello') {
       const entry = room.conns.get(conn.peer);
-      if (entry) entry.name = msg.name || 'guest';
+      const guestName = typeof msg.name === 'string' && msg.name.trim()
+        ? msg.name.trim().slice(0, 40) : 'guest';
+      if (entry) entry.name = guestName;
       refreshParticipants();
-      toast(`${msg.name || 'a guest'} joined the room ♡`, 2600);
+      toast(`${guestName} joined the room ♡`, 2600);
     } else if (msg.type === 'cutout' && room.shoot && msg.shootId === room.shoot.id) {
       room.shoot.cutouts.set(conn.peer, msg);
       toast(`got ${msg.name}'s photo (${room.shoot.cutouts.size + 1} of ${room.participants.length})`, 2000);
@@ -570,7 +577,12 @@ export function initRoom(deps) {
 
   async function onHostMessage(msg) {
     if (msg.type === 'state') {
-      room.participants = msg.participants.map((p) => ({ ...p, me: !p.host && p.name === room.name }));
+      room.participants = (Array.isArray(msg.participants) ? msg.participants : [])
+        .map((p) => {
+          const name = typeof p?.name === 'string' && p.name.trim()
+            ? p.name.trim().slice(0, 40) : 'guest';
+          return { name, host: !!p?.host, me: !p?.host && name === room.name };
+        });
       room.frameId = msg.frameId ?? room.frameId;
       await applyBackground(msg.background);
       syncUi();
