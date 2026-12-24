@@ -128,6 +128,9 @@ function updateSafe() {
   puffy.setSafe(safe.x, bar && bar.height ? (bar.top - view.oy) / s : Infinity);
 }
 addEventListener('resize', updateSafe);
+// phone browser chrome (URL bar) and rotation change the visible area too
+visualViewport?.addEventListener('resize', updateSafe);
+addEventListener('orientationchange', () => setTimeout(updateSafe, 250));
 const toStagePx = (cx, cy) => ({ x: (cx - view.ox) / view.s, y: (cy - view.oy) / view.s });
 
 // ---- world state ------------------------------------------------------------------
@@ -247,7 +250,14 @@ async function start() {
     if (!FAKE && !navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error('no getUserMedia'), { name: 'NoMediaDevices' });
     const stream = FAKE
       ? fakeCamera(schedule)
-      : await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 }, facingMode: 'user' }, audio: false });
+      : await navigator.mediaDevices.getUserMedia({
+        // portrait phone (e.g. Galaxy S25): ask for a portrait stream so the
+        // 9:16 frame is filled by you, not by a centre crop of a landscape one
+        video: innerHeight > innerWidth
+          ? { width: { ideal: 720 }, height: { ideal: 1280 }, frameRate: { ideal: 30 }, facingMode: 'user' }
+          : { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 }, facingMode: 'user' },
+        audio: false,
+      });
     video.srcObject = stream;
     await video.play();
   } catch (err) {

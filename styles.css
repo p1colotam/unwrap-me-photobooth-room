@@ -325,3 +325,141 @@ body[data-fit="contain"] canvas#frameOverlay { object-fit: contain; }
 .bg-choice canvas { display: block; width: 100%; height: auto; }
 .bg-choice .fname { display: block; margin-top: 4px; font: 600 19px/1.1 var(--hand); text-align: center; }
 #roomStatus { min-height: 1.2em; }
+
+/* ---- phones: compact dock, cards that fit, thumb-sized targets ---- */
+html { -webkit-text-size-adjust: 100%; }
+body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }
+button, a.b, input, select, label { touch-action: manipulation; }
+.chrome, #startScreen .card, .paper-card h2, .booth-step { -webkit-user-select: none; user-select: none; }
+input, select { -webkit-user-select: auto; user-select: auto; }
+/* a card taller than the screen scrolls from its top instead of clipping it */
+.overlay { align-items: flex-start; }
+.paper-card { margin: auto; }
+
+@media (max-width: 700px) {
+  /* start screen: card sits low, clear of the notch and home bar */
+  #startScreen {
+    padding: max(16px, env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom));
+    justify-content: center; align-items: flex-end;
+  }
+  #startScreen .card { width: min(440px, calc(100vw - 24px)); padding: 24px 22px 20px; }
+  #startScreen h1, :root[data-font="script"] #startScreen h1 { font-size: 66px; }
+  :root[data-font="serif"] #startScreen h1, :root[data-font="classic"] #startScreen h1 { font-size: 52px; }
+  #startScreen .lede, :root[data-font="serif"] #startScreen .lede, :root[data-font="script"] #startScreen .lede { font-size: 21px; margin-bottom: 18px; }
+  #startBtn { padding: 13px 26px 14px; }
+  #startBtn .word { font-size: 27px; }
+
+  /* dock: all nine buttons in two compact rows instead of three tall ones */
+  .bottombar { bottom: calc(10px + env(safe-area-inset-bottom)); gap: 4px; }
+  .dock { gap: 6px 7px; padding: 0 max(8px, env(safe-area-inset-left)) 0 max(8px, env(safe-area-inset-right)); max-width: 100vw; }
+  .dock .b { padding: 9px 11px 10px; }
+  .dock .b .word, :root[data-font="serif"] .dock .b .word, :root[data-font="script"] .dock .b .word,
+  :root[data-font="classic"] .dock .b .word { font-size: 19px; }
+  #modelNote { font-size: 12px; padding: 0 12px; text-align: center; }
+
+  /* hint under the toast, neither covering the middle of the frame */
+  #toast {
+    top: calc(12px + env(safe-area-inset-top)); white-space: normal; text-align: center;
+    width: max-content; max-width: calc(100vw - 24px); font-size: 21px; padding: 7px 14px 8px;
+  }
+  .note {
+    top: calc(66px + env(safe-area-inset-top)); bottom: auto;
+    left: max(12px, env(safe-area-inset-left));
+    width: min(248px, calc(100vw - 24px)); padding: 9px 13px;
+  }
+  .note p, :root[data-font="serif"] .note p, :root[data-font="script"] .note p { font-size: 18px; }
+  .rec { top: calc(12px + env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); }
+
+  /* countdown */
+  #countNum { font-size: min(26vh, 168px); }
+  #countLabel { font-size: 20px; margin: 0 12px; }
+
+  /* overlay cards fill the width, scroll inside, respect safe areas */
+  .overlay {
+    padding: calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
+  }
+  .paper-card { width: 100%; max-width: 100%; padding: 20px 14px 16px; transform: rotate(-.5deg); }
+  .paper-card h2, :root[data-font="serif"] .paper-card h2, :root[data-font="classic"] .paper-card h2 { font-size: 42px; }
+  .paper-card .sub { font-size: 20px; }
+  .paper-card video, #viewerImg { max-height: 52dvh; }
+  .paper-card canvas { max-height: 54dvh; }
+  #cardView[data-mode="strip"] .paper-card canvas { max-height: 62dvh; }
+  .booth-card, .room-card, .gallery-card { max-height: calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow: auto; }
+  .actions { gap: 8px; margin-top: 14px; }
+  .actions .b { padding: 10px 14px 11px; }
+  .actions .b .word { white-space: normal; text-align: center; font-size: 21px; }
+
+  /* photobooth picker: three across where it fits, bigger tap areas */
+  .booth-step { font-size: 21px; margin: 14px 0 7px; }
+  #countGrid { gap: 8px; }
+  .count-choice { padding: 5px 15px 7px; min-width: 58px; }
+  .count-choice .num { font-size: 34px; }
+  #layoutGrid { grid-template-columns: repeat(auto-fill, minmax(102px, 1fr)); gap: 10px; }
+  .layout-choice canvas { height: 132px; }
+  #frameGrid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .frame-choice .fname, .layout-choice .fname { font-size: 18px; }
+
+  /* gallery: three across, toolbar wraps neatly */
+  .gallery-toolbar { gap: 8px; }
+  .gallery-toolbar .b { padding: 8px 11px 9px; }
+  .gallery-toolbar .b .word { font-size: 19px; }
+  #galleryGrid { grid-template-columns: repeat(auto-fill, minmax(102px, 1fr)); gap: 10px; max-height: 46dvh; }
+  .gallery-item .meta { font-size: 15px; }
+  .gallery-all input, .gallery-item input[type="checkbox"] { width: 26px; height: 26px; }
+
+  /* room: fields stack full-width (16px+ text stops iOS zooming in) */
+  .room-field { flex-direction: column; align-items: stretch; gap: 5px; font-size: 20px; }
+  .room-field input[type="text"], .room-field select { width: 100%; min-width: 0; font-size: 20px; padding: 9px 12px; }
+  .room-field input[type="file"] { max-width: 100%; font-size: 16px; }
+  #bgGrid { grid-template-columns: repeat(auto-fill, minmax(102px, 1fr)); gap: 10px; }
+  .bg-choice .fname { font-size: 17px; }
+  #roomPeople { font-size: 19px; }
+  .room-code-line { font-size: 21px; }
+
+  /* photo card to/from stack instead of squeezing side by side */
+  .fields { flex-direction: column; align-items: stretch; gap: 10px; }
+  .fields label { font-size: 23px; }
+  .fields input { flex: 1; width: auto; min-width: 0; font-size: 25px; }
+}
+
+/* small phones */
+@media (max-width: 380px) {
+  .dock .b { padding: 8px 9px 9px; }
+  .dock .b .word, :root[data-font="script"] .dock .b .word { font-size: 17.5px; }
+  #startScreen h1, :root[data-font="script"] #startScreen h1 { font-size: 58px; }
+  .note { width: min(220px, calc(100vw - 24px)); }
+}
+
+/* landscape phones: one scrolling dock row, short cards */
+@media (max-height: 520px) and (orientation: landscape) {
+  #startScreen { align-items: center; padding-bottom: 12px; }
+  #startScreen .card { padding: 16px 24px 14px; }
+  #startScreen h1, :root[data-font="script"] #startScreen h1 { font-size: 52px; }
+  #startScreen .lede { font-size: 19px; margin-bottom: 12px; }
+  .dock {
+    flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start;
+    max-width: 100vw; padding-bottom: 4px; scrollbar-width: none;
+  }
+  .dock::-webkit-scrollbar { display: none; }
+  .dock .b { flex: none; }
+  .note { top: calc(10px + env(safe-area-inset-top)); width: min(240px, 42vw); }
+  #toast { top: calc(10px + env(safe-area-inset-top)); }
+  .paper-card { padding: 16px 18px 14px; }
+  .paper-card h2 { font-size: 38px; }
+  .paper-card video, .paper-card canvas, #viewerImg { max-height: 46dvh; }
+  .booth-card, .room-card, .gallery-card { max-height: calc(100dvh - 16px); }
+  #countNum { font-size: min(30vh, 120px); }
+}
+
+/* Galaxy S25-class phones (~360x780 CSS px, punch-hole camera, gesture bar) */
+@media (max-width: 400px) {
+  .dock { gap: 6px 5px; padding: 0 6px; }
+  .dock .b { padding: 9px 8px 10px; }
+  .dock .b .word, :root[data-font="serif"] .dock .b .word, :root[data-font="script"] .dock .b .word,
+  :root[data-font="classic"] .dock .b .word { font-size: 16.5px; }
+  #toast { top: calc(14px + env(safe-area-inset-top)); }
+  .note { top: calc(70px + env(safe-area-inset-top)); }
+  #startScreen { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .gallery-toolbar .b .word { font-size: 18px; }
+  .actions .b .word { font-size: 20px; }
+}
