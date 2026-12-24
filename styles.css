@@ -463,3 +463,80 @@ input, select { -webkit-user-select: auto; user-select: auto; }
   .gallery-toolbar .b .word { font-size: 18px; }
   .actions .b .word { font-size: 20px; }
 }
+
+/* ---- S25 full responsive pass: every screen at 360x780 (and shorter with
+   browser chrome showing) ---- */
+@media (max-width: 700px) {
+  /* dock buttons closer to a 44px thumb target */
+  .dock .b { padding-top: 11px; padding-bottom: 12px; }
+  #countCancel { padding: 12px 22px 13px; }
+  #countCancel .word { font-size: 22px; }
+
+  /* overlay headings take less of a short screen */
+  .paper-card h2, :root[data-font="serif"] .paper-card h2, :root[data-font="classic"] .paper-card h2 { font-size: 38px; }
+  .paper-card .sub { font-size: 18.5px; line-height: 1.15; }
+
+  /* photobooth picker: five counts in one row, smaller previews, and the
+     shoot/close bar sticks to the bottom of the card while you scroll */
+  #countGrid { flex-wrap: nowrap; }
+  .count-choice { flex: 1 1 0; min-width: 0; padding: 4px 2px 6px; }
+  .count-choice .num { font-size: 29px; }
+  .count-choice .clabel { font-size: 14.5px; }
+  .layout-choice canvas { height: 104px; }
+  .booth-card .actions, .room-card > .actions {
+    position: sticky; bottom: -16px; z-index: 3;
+    margin: 14px -14px -16px; padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, rgba(251, 246, 236, 0), var(--paper) 32%);
+  }
+  #boothShoot { flex: 1 1 auto; }
+
+  /* room preview never eats the whole card */
+  #roomPreview { max-height: 27dvh; object-fit: cover; }
+  .room-preview-note { font-size: 17px; }
+
+  /* gallery: toolbar sticks, grid gets the remaining height */
+  .gallery-toolbar {
+    position: sticky; top: -20px; z-index: 3;
+    margin: 8px -14px 12px; padding: 12px 14px 10px;
+    background: linear-gradient(180deg, var(--paper) 78%, rgba(251, 246, 236, 0));
+  }
+  #galleryGrid { max-height: 52dvh; }
+
+  /* start card: the main button is the biggest tap target on the screen */
+  #startBtn { padding: 14px 28px 15px; }
+  #startBtn .word { font-size: 28px; }
+  #startScreen .small { font-size: 12.5px; }
+}
+
+/* portrait phones with browser chrome showing (visible height well under
+   the full 780): shrink the start card so the bow stays in view */
+@media (max-width: 700px) and (max-height: 720px) and (orientation: portrait) {
+  #startScreen .card { padding: 18px 20px 16px; }
+  #startScreen h1, :root[data-font="script"] #startScreen h1 { font-size: 54px; }
+  :root[data-font="serif"] #startScreen h1, :root[data-font="classic"] #startScreen h1 { font-size: 44px; }
+  #startScreen .lede, :root[data-font="serif"] #startScreen .lede, :root[data-font="script"] #startScreen .lede { font-size: 19px; margin-bottom: 14px; }
+  #startBtn { padding: 11px 24px 12px; }
+  #startBtn .word { font-size: 25px; }
+  #startScreen .small { margin-top: 11px; }
+  #startGalleryBtn { margin-top: 10px; }
+  .note { width: min(210px, calc(100vw - 24px)); }
+  .paper-card canvas { max-height: 46dvh; }
+  #cardView[data-mode="strip"] .paper-card canvas { max-height: 54dvh; }
+  .paper-card video, #viewerImg { max-height: 44dvh; }
+}
+
+/* landscape phones: hint must not stretch between top and bottom anchors,
+   and the start card centres instead of hugging the left edge */
+@media (max-height: 520px) and (orientation: landscape) {
+  .note { bottom: auto; }
+  #startScreen { justify-content: center; padding-left: 16px; padding-right: 16px; }
+  #startScreen .card { width: min(440px, calc(100vw - 32px)); }
+}
+
+/* landscape S25 (780x360): all nine dock buttons fit one row, no scrolling */
+@media (max-height: 520px) and (orientation: landscape) {
+  .dock { overflow-x: visible; justify-content: center; gap: 8px; }
+  .dock .b { padding: 9px 10px 10px; }
+  .dock .b .word, :root[data-font="serif"] .dock .b .word, :root[data-font="script"] .dock .b .word,
+  :root[data-font="classic"] .dock .b .word { font-size: 17px; }
+}
