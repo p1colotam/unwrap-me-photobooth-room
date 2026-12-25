@@ -155,7 +155,7 @@ let rattles = 0, tornOnce = false, grabbedOnce = false, untiedOnce = false, scru
 let bowUntied = false; // the bow must be untied by hand before the ta-da
 let bowGateToast = false;
 let pops = 0, lastPopSound = 0, bubblesDirty = false;
-let blow = null, blowLevel = 0, blowAcc = 0, wispAcc = 0;
+let blow = null, blowLevel = 0, blowAcc = 0, wispAcc = 0, tissueHintAt = 0;
 let faceLm = null, face = null, lipsOn = 0, blowAt = null;
 let headBow = null; // smoothed placement of the bow on your head
 
@@ -190,6 +190,14 @@ function setMusic(on, remember = true) {
   $('#musicBtn .word').textContent = on ? 'music off' : 'music on';
 }
 
+// the mist (tissue) only clears by blowing: rubbing it with a hand does
+// nothing but remind you, now and then, to blow
+function tissueHint(now) {
+  if (now - tissueHintAt < 8000) return;
+  tissueHintAt = now;
+  toast('hands won\'t clear the mist — pucker your lips and blow 💨', 2800);
+}
+
 function toast(msg, ms = 2600) {
   const el = $('#toast');
   el.textContent = msg;
@@ -207,6 +215,7 @@ function updateHint() {
   else if (ripAnim || wrapAnim) h = hintNow;
   else if (puffy.open && !puffyOnce) h = '<b>rest a fingertip</b> on a sticker till it peels off (or pinch it), then hold it still on your face';
   else if (revealed) h = 'ta-da! you\'re the present. sweep <b>both hands</b> in from the sides to wrap yourself up again';
+  else if (bubbles.done && tissueCover.left() > 0.25 && paperLeft <= 0.35) h = 'the mist only clears when you <b>blow</b> — pucker your lips, or blow into the mic 💨';
   else if (paperLeft <= TUNE.revealPaper && ribbon.tied) h = '80% unwrapped! now <b>pinch the bow\'s tail between your fingertips</b> and pull to untie it 🎀';
   else if (paperLeft <= 0.35) h = 'almost there — keep tearing, <b>80% unwrapped</b> and the bow untied counts as done ♡';
   else if (paperLeft < 0.5 && !bubbles.done) h = '<b>pop</b> the bubble wrap: poke it, pinch it, or run a flat hand over it · bunch your fingers to scrunch a handful';
@@ -457,7 +466,7 @@ function applyOut(out, now, dt) {
       } else if (bubbles.here(st.x1, st.y1)) {
         popped(bubbles.popAlong(st.x0, st.y0, st.x1, st.y1, st.r * 1.3, noPaper), now);
       } else if (bubbles.done && tissueCover.at(st.x1, st.y1) > 0.3) {
-        tissueCover.tear(st.x0, st.y0, st.x1, st.y1, st.r * 1.6, 0.85);
+        tissueHint(now); // rubbing does nothing: only blowing clears the mist
       }
     } else if (st.kind === 'rip') {
       if (onPaper) {
@@ -479,9 +488,7 @@ function applyOut(out, now, dt) {
         // run a flat hand over the bubble wrap: pop pop pop
         popped(bubbles.popAlong(st.x0, st.y0, st.x1, st.y1, st.r, noPaper), now);
       } else if (bubbles.done && tissueCover.at(st.x1, st.y1) > 0.2) {
-        tissueCover.tear(st.x0, st.y0, st.x1, st.y1, st.r * 1.2, 0.9);
-        if (Math.random() < 0.5) fx.wisp(st.x1, st.y1, Math.sign(st.x1 - st.x0) || 1, -0.3);
-        sound?.crinkle(5, 0.08); // tissue tearing
+        tissueHint(now); // a flat hand can't wipe the mist away either
       }
     }
   }
@@ -588,9 +595,7 @@ function handle(e, now) {
         break;
       }
       if (bubbles.done && tissueCover.near(e.x, e.y, e.s * 0.4) > 0.4) {
-        tissueCover.thin(e.x, e.y, e.s * (bunch ? 2.4 : 1.4), 1);
-        for (let i = 0; i < (bunch ? 8 : 3); i++) fx.wisp(e.x, e.y, rnd(-1, 1), -1);
-        sound.crinkle(7, 0.09); // tissue tearing
+        tissueHint(now); // pinching the mist does nothing: blow instead
       }
       break;
     }
