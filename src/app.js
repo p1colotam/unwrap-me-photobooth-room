@@ -34,7 +34,9 @@ const TUNE = {
   ripMs: 950, // ripping it open: the halves fly off
   wrapMs: 1050, // the new paper sliding in
   revealPaper: 0.2, // paper left (share of the sheet) for the ta-da:
-                    // 80% unwrapped + the bow untied counts as done
+                    // 80% unwrapped + the bow untied + the mist blown
+                    // away counts as done
+  revealTissue: 0.15, // mist left: blow at least 85% of it away
   maxRecord: 60,
 };
 
@@ -108,6 +110,7 @@ function setFrame(kind, remember = false) {
   ribbon.reset(spec());
   bowUntied = false;
   bowGateToast = false;
+  mistGateToast = false;
   revealed = null;
   ripAnim = wrapAnim = null;
   document.body.dataset.frame = kind;
@@ -153,7 +156,7 @@ let tearLevel = 0, tearDist = 0;
 const lastRipSound = new Map();
 let rattles = 0, tornOnce = false, grabbedOnce = false, untiedOnce = false, scrunchedOnce = false, peeledOnce = false, poppedOnce = false, puffyOnce = false;
 let bowUntied = false; // the bow must be untied by hand before the ta-da
-let bowGateToast = false;
+let bowGateToast = false, mistGateToast = false;
 let pops = 0, lastPopSound = 0, bubblesDirty = false;
 let blow = null, blowLevel = 0, blowAcc = 0, wispAcc = 0, tissueHintAt = 0;
 let faceLm = null, face = null, lipsOn = 0, blowAt = null;
@@ -215,9 +218,9 @@ function updateHint() {
   else if (ripAnim || wrapAnim) h = hintNow;
   else if (puffy.open && !puffyOnce) h = '<b>rest a fingertip</b> on a sticker till it peels off (or pinch it), then hold it still on your face';
   else if (revealed) h = 'ta-da! you\'re the present. sweep <b>both hands</b> in from the sides to wrap yourself up again';
-  else if (bubbles.done && tissueCover.left() > 0.25 && paperLeft <= 0.35) h = 'the mist only clears when you <b>blow</b> — pucker your lips, or blow into the mic 💨';
+  else if (tissueCover.left() > TUNE.revealTissue && paperLeft <= 0.35) h = 'the mist only clears when you <b>blow</b> — pucker your lips, or blow into the mic 💨';
   else if (paperLeft <= TUNE.revealPaper && ribbon.tied) h = '80% unwrapped! now <b>pinch the bow\'s tail between your fingertips</b> and pull to untie it 🎀';
-  else if (paperLeft <= 0.35) h = 'almost there — keep tearing, <b>80% unwrapped</b> and the bow untied counts as done ♡';
+  else if (paperLeft <= 0.35) h = 'almost there — <b>80% unwrapped</b>, the bow untied and the mist blown away counts as done ♡';
   else if (paperLeft < 0.5 && !bubbles.done) h = '<b>pop</b> the bubble wrap: poke it, pinch it, or run a flat hand over it · bunch your fingers to scrunch a handful';
   else if (!tornOnce && rattles < 2) h = 'make a <b>fist</b> and shake it: what\'s inside? then <b>point</b> to poke a hole';
   else if (!tornOnce) h = '<b>point</b> a finger to poke a hole and tear';
@@ -697,6 +700,7 @@ function finishWrap() {
   tornOnce = grabbedOnce = untiedOnce = scrunchedOnce = poppedOnce = false;
   bowUntied = false;
   bowGateToast = false;
+  mistGateToast = false;
   rattles = 0;
   booth.reset();
   runAt = performance.now();
@@ -741,12 +745,13 @@ function tada(now) {
 
 function checkReveal(now) {
   if (revealed || ripAnim || wrapAnim || state === 'start') return;
-  // 80% of the wrapping paper gone AND the bow untied by hand is a
-  // successful unwrap: whatever paper, bubble wrap or tissue is left
-  // crumbles away in the ta-da. Paper alone is not enough.
+  // 80% of the wrapping paper gone AND the bow untied by hand AND the
+  // mist blown away is a successful unwrap: whatever paper or bubble
+  // wrap is left crumbles away in the ta-da. No blowing, no ta-da.
   if (paperCover.left() <= TUNE.revealPaper) {
-    if (bowUntied) tada(now);
-    else if (!bowGateToast) { bowGateToast = true; toast('80% unwrapped ♡ now untie the bow — pinch its tail and pull', 3600); }
+    if (bowUntied && tissueCover.left() <= TUNE.revealTissue) tada(now);
+    else if (bowUntied && !mistGateToast) { mistGateToast = true; toast('almost there ♡ blow the mist away — pucker your lips and blow 💨', 3600); }
+    else if (!bowUntied && !bowGateToast) { bowGateToast = true; toast('80% unwrapped ♡ now untie the bow — pinch its tail and pull', 3600); }
   }
 }
 
@@ -779,7 +784,7 @@ function updateWorld(dt, now) {
   blowLevel += (blowing - blowLevel) * Math.min(1, dt * 6);
   const aim = fresh ? face.mouth : { x: W / 2, y: H * 0.5 };
   blowAt = blowAt ? { x: blowAt.x + (aim.x - blowAt.x) * Math.min(1, dt * 5), y: blowAt.y + (aim.y - blowAt.y) * Math.min(1, dt * 5) } : aim;
-  if (blowLevel > 0.05 && !wrapAnim && (bubbles.done || bubbles.sliding)) {
+  if (blowLevel > 0.05 && !wrapAnim && (bubbles.done || bubbles.sliding || paperCover.left() <= 0.35)) {
     // keep blowing and it reaches further, until it lifts the tissue off the whole frame
     blowAcc = Math.min(1, blowAcc + dt * 0.55 * blowLevel);
     const R = Math.max(W, H) * (0.18 + 0.95 * blowAcc);
@@ -800,7 +805,7 @@ function updateWorld(dt, now) {
   if (sound) {
     sound.tearing(tearLevel);
     // the rustle only while tissue is really being blown off (never on its own)
-    const lifting = blowLevel > 0.05 && !wrapAnim && (bubbles.done || bubbles.sliding) && tissueCover.left() > 0.02;
+    const lifting = blowLevel > 0.05 && !wrapAnim && (bubbles.done || bubbles.sliding || paperCover.left() <= 0.35) && tissueCover.left() > 0.02;
     sound.flutter(lifting ? blowLevel : 0);
   }
   tearLevel = Math.max(0, tearLevel - dt * 7);
