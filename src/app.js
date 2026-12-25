@@ -554,7 +554,7 @@ function handle(e, now) {
       // the bow only comes undone to a fingertip pinch: thumb tip on a
       // fingertip, properly closed. A bunched handful or a loose pinch
       // just tears paper like anywhere else.
-      if (!bunch && e.gap <= 0.3 && ribbon.hit(e.x, e.y, e.s * 0.25) && ribbon.grab()) {
+      if (!bunch && e.gap <= 0.38 && ribbon.hit(e.x, e.y, e.s * 0.45) && ribbon.grab()) {
         held.set(e.id, 'ribbon');
         sound.swish(0.25);
         break;

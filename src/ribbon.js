@@ -323,7 +323,7 @@ export class Ribbon {
   hit(x, y, R) {
     if (this.state !== 'tied') return false;
     const dx = x - this.x, dy = y - this.y;
-    return Math.hypot(dx / 1.25, dy - this.S * 0.25) < this.S * 1.05 + R;
+    return Math.hypot(dx / 1.25, dy - this.S * 0.25) < this.S * 1.18 + R;
   }
 
   grab() {
@@ -339,7 +339,7 @@ export class Ribbon {
     const lx = x - this.x, ly = y - this.y;
     const d = Math.hypot(lx, ly);
     this.pull = { x: lx, y: ly };
-    this.untie = clamp((d - this.S * 0.55) / (this.S * 1.35)); // a shorter pull unties it
+    this.untie = clamp((d - this.S * 0.45) / (this.S * 1.05)); // a shorter pull unties it
     if (this.untie >= 1) {
       this.state = 'falling';
       this.t = 0;
