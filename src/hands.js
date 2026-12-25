@@ -25,18 +25,18 @@ export const CFG = {
   lostMs: 240,
   matchDist: 3.2,
   strokeGapMs: 300,
-  penGraceMs: 380, // pointing keeps tearing through a brief pose flicker
+  penGraceMs: 220, // pointing keeps tearing through a brief pose flicker, then lets go
   // pinch: thumb and index tips together, the index not curled into a fist
-  pinchOn: 0.38, // tip gap in palms (wider = pinch recognised sooner)
-  pinchOff: 0.58,
-  pinchIndexMin: 0.42, // index straightness: below this it's a fist, not a pinch
+  pinchOn: 0.32, // tip gap in palms (wider = pinch recognised sooner)
+  pinchOff: 0.50,
+  pinchIndexMin: 0.55, // finger straightness: below this it's a curled knuckle, not a pinch
   pinchOffFrames: 3,
   // all four fingertips bunched onto the thumb (a handful), the tips out in front, not curled into a fist
-  bunchGap: 0.58,
-  bunchOff: 0.75,
+  bunchGap: 0.50,
+  bunchOff: 0.68,
   bunchReach: 1.02,
   // rip: a flat hand moving at least this fast (palms per second)
-  ripSpeed: 2.2, // a slower flat-hand swipe already rips
+  ripSpeed: 2.6, // flat-hand swipe speed that rips
   // shake: a fist going side to side
   shakeWindowMs: 650,
   shakeRate: 2.8,
@@ -185,7 +185,7 @@ export class GestureEngine {
       }
       let t = best && bd < cfg.matchDist ? best : null;
       if (!t) {
-        t = { id: nextId++, pose: 'none', cand: null, candN: 0, hist: [], tip: new Smooth2(1.1, 0.006), palmF: new Smooth2(), pinchF: new Smooth2(1.4, 0.01), prev: null, pinching: false, pinchN: 0, firstSeen: now, lastRattle: 0 };
+        t = { id: nextId++, pose: 'none', cand: null, candN: 0, hist: [], tip: new Smooth2(2.2, 0.02), palmF: new Smooth2(), pinchF: new Smooth2(1.4, 0.01), prev: null, pinching: false, pinchN: 0, firstSeen: now, lastRattle: 0 };
         this.tracks.set(t.id, t);
       }
       seen.add(t.id);
@@ -205,7 +205,8 @@ export class GestureEngine {
       const bunchy = Math.max(...f.gaps) < cfg.bunchGap && f.tipReach > cfg.bunchReach;
       let finger = -1;
       f.gaps.forEach((g, i) => { if (g < cfg.pinchOn && f.st[i] > cfg.pinchIndexMin && (finger < 0 || g < f.gaps[finger])) finger = i; });
-      const pinchy = bunchy || finger >= 0;
+      const pointingNow = t.raw === 'point' && !bunchy;
+      const pinchy = bunchy || (finger >= 0 && (!pointingNow || f.gaps[finger] < 0.2));
       const held = t.pinchFinger >= 0 ? t.pinchFinger : 0;
       const apart = t.grip === 'bunch'
         ? Math.max(...f.gaps) > cfg.bunchOff && f.gaps.every((g) => g > cfg.pinchOff)
